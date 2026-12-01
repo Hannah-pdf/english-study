@@ -60,6 +60,7 @@ function home() {
       <a class="tile t" href="#/toeic"><span class="badge">학습 중</span><div><h3>TOEIC 850+</h3><p>강의노트 · 단어 · 패러프레이징 · 오답노트</p></div><span class="big">850</span></a>
       <a class="tile s" href="#/speaking"><span class="badge">준비 중</span><div><h3>Speaking IH</h3><p>토익스피킹 답변 템플릿</p></div><span class="big">IH</span></a>
     </div>
+    <div class="sec-h">영어회화</div><div class="group-list"><a class="row" href="#/conversation"><span class="ic c-indigo">A/B</span><span class="t"><b>오늘의 영어회화</b><small>날짜별 회화 대본 · 교정 · 복습</small></span>${chev}</a></div>
     <div class="sec-h">오늘의 영작</div>
     <button class="today" id="today" style="width:100%;text-align:left">
       <p class="ko">${esc(t.ko)}</p><p class="en">${esc(t.en)}</p>
@@ -273,6 +274,21 @@ function dailyLog() {
 /* ── shared helpers for other sections ── */
 window.UI = { setNav, render, esc, store, chev, check, $ };
 
+
+/* Daily conversation archive */
+const conversations = [{"date":"2026-12-01","title":"업무와 취미","rows":[["A","Hi! How are you?","안녕! 어떻게 지내?"],["B","I'm good. How about you?","잘 지내. 너는?"],["A","I'm doing great! What's been keeping you busy these days?","잘 지내! 요즘 뭐 때문에 바빠?"],["B","Currently, I'm a little busy because I'm managing a project, but it's almost finished.","프로젝트를 관리하느라 조금 바쁘지만 거의 끝났어."],["A","That sounds like a lot of work. What kind of project are you managing?","어떤 프로젝트를 관리하고 있어?"],["B","I'm managing a system using forest watershed data.","산림유역 데이터를 활용하는 시스템을 관리하고 있어."],["A","Is it a challenging project?","어려운 프로젝트야?"],["B","It has a relatively small budget, but it's quite challenging because we have to develop a lot of features.","예산은 적지만 개발할 기능이 많아서 어려워."],["A","Do you have to work on it late at night?","야근해야 해?"],["B","Sometimes I have to work late, but I don't want to because this project has a very small budget. So I don't want to spend too much time on it.","가끔 야근하지만 예산이 적어서 너무 많은 시간을 쓰고 싶지 않아."],["A","I totally get that. Working late for a small project feels like it's not worth it. What do you usually do to relax after you finish working?","이해해. 퇴근 후 보통 뭐 하면서 쉬어?"],["B","I usually play PC games, especially FPS games. These days, I've been playing Overwatch.","주로 PC 게임, 특히 FPS 게임을 해. 요즘은 오버워치를 해."],["A","What do you like about Overwatch?","오버워치의 어떤 점이 좋아?"],["B","This game doesn't have many characters, but each character has special abilities.","캐릭터가 많지는 않지만 각각 특별한 능력이 있어."],["A","Which one is your favorite?","가장 좋아하는 캐릭터는?"],["B","My favorite character is Anran. She's a Chinese character. She attacks nearby enemies with her flaming fans.","안란이야. 중국 캐릭터이고 불꽃 부채로 주변 적을 공격해."]],"fixes":[["work late night","work late","야근하다"],["this project is very small budget","this project has a very small budget","예산이 적다"],["spend time in this project","spend time on this project","spend time on + 대상"],["wanna want to","wanna / want to","wanna = want to"],["this game don't have","this game doesn't have","3인칭 단수"],["each characters have","each character has","each + 단수명사 + 단수동사"],["a forest watersheds","forest watershed data","data는 여기서 불가산명사"]],"grammar":[["a system using forest watershed data","현재분사: a system that uses forest watershed data"],["a project related to forests and watersheds","a project that is related to forests and watersheds"],["a report written in English","과거분사: a report that was written in English"],["I solved a problem discussed in yesterday's meeting.","solved는 본동사, discussed는 과거분사"]]}];
+function conversation(date, mode) {
+  const item = conversations.find(x => x.date === date);
+  setNav({back:{href:item?'#/conversation':'#/',label:item?'회화 기록':'홈'},title:'오늘의 영어회화'});
+  if (!item) return render('<h1 class="large">오늘의 영어회화</h1><p class="lead">날짜별 대본 · 교정 · 말하기 복습</p><div class="group-list">'+conversations.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<a class="row" href="#/conversation/'+x.date+'"><span class="ic c-indigo">A/B</span><span class="t"><b>'+esc(x.title)+'</b><small>'+esc(x.date)+'</small></span>'+chev+'</a>').join('')+'</div>',1);
+  const practice = mode === 'practice';
+  const body = item.rows.map(([role,en,ko]) => practice && role === 'B' ? '<button class="drill"><span class="q"><i>B</i><span>'+esc(ko)+'</span></span><span class="peek">영어로 말한 뒤 정답 보기</span><span class="a"><div><p>'+esc(en)+'</p></div></span></button>' : '<section class="card"><b>'+role+'</b><p>'+esc(en)+'</p><small class="mute">'+esc(ko)+'</small></section>').join('');
+  render('<h1 class="large">'+esc(item.title)+'</h1><p class="lead">'+item.date+'</p><div class="seg"><button id="cvscript" class="'+(!practice?'on':'')+'">대본</button><button id="cvpractice" class="'+(practice?'on':'')+'">말하기 복습</button></div>'+body+'<div class="sec-h">교정 표현</div><div class="fixlist"><div class="fixes">'+item.fixes.map(f=>'<div><s>'+esc(f[0])+'</s><b>'+esc(f[1])+'</b><small>'+esc(f[2])+'</small></div>').join('')+'</div></div><div class="sec-h">분사 문법</div><section class="card">'+item.grammar.map(g=>'<p><b>'+esc(g[0])+'</b><br><small>'+esc(g[1])+'</small></p>').join('')+'</section>',2);
+  $('#cvscript').onclick=()=>location.hash='#/conversation/'+item.date;
+  $('#cvpractice').onclick=()=>location.hash='#/conversation/'+item.date+'/practice';
+  bindDrills();
+}
+
 /* ── Router ── */
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
@@ -284,6 +300,7 @@ function route() {
     return chapter(p[1], p[2]);
   }
   if (p[0] === 'toeic') return window.TOEIC ? window.TOEIC.route(p.slice(1)) : soon('TOEIC 850+', '목표 점수 850점 이상');
+  if (p[0] === 'conversation') return conversation(p[1], p[2]);
   if (p[0] === 'settings') return settings();
   if (p[0] === 'speaking') return soon('Speaking IH', '토익스피킹 Intermediate High');
   home();
