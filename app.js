@@ -59,8 +59,8 @@ function home() {
       <a class="tile h" href="#/h"><span class="badge">과외 노트</span><div><h3>H-class</h3><p>문법 ${total}챕터 · 영작 ${drills.length}문장</p></div><span class="big">H</span></a>
       <a class="tile t" href="#/toeic"><span class="badge">학습 중</span><div><h3>TOEIC 850+</h3><p>강의노트 · 단어 · 패러프레이징 · 오답노트</p></div><span class="big">850</span></a>
       <a class="tile s" href="#/speaking"><span class="badge">준비 중</span><div><h3>Speaking IH</h3><p>토익스피킹 답변 템플릿</p></div><span class="big">IH</span></a>
+      <a class="tile h" href="#/journey"><span class="badge">나의 성장 기록</span><div><h3>English Journey</h3><p>영어회화 · 영어일기 · 문법 복습</p></div><span class="big">EJ</span></a>
     </div>
-    <div class="sec-h">영어회화</div><div class="group-list"><a class="row" href="#/conversation"><span class="ic c-indigo">A/B</span><span class="t"><b>오늘의 영어회화</b><small>날짜별 회화 대본 · 교정 · 복습</small></span>${chev}</a></div>
     <div class="sec-h">오늘의 영작</div>
     <button class="today" id="today" style="width:100%;text-align:left">
       <p class="ko">${esc(t.ko)}</p><p class="en">${esc(t.en)}</p>
@@ -279,7 +279,7 @@ window.UI = { setNav, render, esc, store, chev, check, $ };
 const conversations = [{"date":"2026-12-01","title":"업무와 취미","rows":[["A","Hi! How are you?","안녕! 어떻게 지내?"],["B","I'm good. How about you?","잘 지내. 너는?"],["A","I'm doing great! What's been keeping you busy these days?","잘 지내! 요즘 뭐 때문에 바빠?"],["B","Currently, I'm a little busy because I'm managing a project, but it's almost finished.","프로젝트를 관리하느라 조금 바쁘지만 거의 끝났어."],["A","That sounds like a lot of work. What kind of project are you managing?","어떤 프로젝트를 관리하고 있어?"],["B","I'm managing a system using forest watershed data.","산림유역 데이터를 활용하는 시스템을 관리하고 있어."],["A","Is it a challenging project?","어려운 프로젝트야?"],["B","It has a relatively small budget, but it's quite challenging because we have to develop a lot of features.","예산은 적지만 개발할 기능이 많아서 어려워."],["A","Do you have to work on it late at night?","야근해야 해?"],["B","Sometimes I have to work late, but I don't want to because this project has a very small budget. So I don't want to spend too much time on it.","가끔 야근하지만 예산이 적어서 너무 많은 시간을 쓰고 싶지 않아."],["A","I totally get that. Working late for a small project feels like it's not worth it. What do you usually do to relax after you finish working?","이해해. 퇴근 후 보통 뭐 하면서 쉬어?"],["B","I usually play PC games, especially FPS games. These days, I've been playing Overwatch.","주로 PC 게임, 특히 FPS 게임을 해. 요즘은 오버워치를 해."],["A","What do you like about Overwatch?","오버워치의 어떤 점이 좋아?"],["B","This game doesn't have many characters, but each character has special abilities.","캐릭터가 많지는 않지만 각각 특별한 능력이 있어."],["A","Which one is your favorite?","가장 좋아하는 캐릭터는?"],["B","My favorite character is Anran. She's a Chinese character. She attacks nearby enemies with her flaming fans.","안란이야. 중국 캐릭터이고 불꽃 부채로 주변 적을 공격해."]],"fixes":[["work late night","work late","야근하다"],["this project is very small budget","this project has a very small budget","예산이 적다"],["spend time in this project","spend time on this project","spend time on + 대상"],["wanna want to","wanna / want to","wanna = want to"],["this game don't have","this game doesn't have","3인칭 단수"],["each characters have","each character has","each + 단수명사 + 단수동사"],["a forest watersheds","forest watershed data","data는 여기서 불가산명사"]],"grammar":[["a system using forest watershed data","현재분사: a system that uses forest watershed data"],["a project related to forests and watersheds","a project that is related to forests and watersheds"],["a report written in English","과거분사: a report that was written in English"],["I solved a problem discussed in yesterday's meeting.","solved는 본동사, discussed는 과거분사"]]}];
 function conversation(date, mode) {
   const item = conversations.find(x => x.date === date);
-  setNav({back:{href:item?'#/conversation':'#/',label:item?'회화 기록':'홈'},title:'오늘의 영어회화'});
+  setNav({back:{href:item?'#/conversation':'#/journey',label:item?'회화 기록':'Journey'},title:'오늘의 영어회화'});
   if (!item) return render('<h1 class="large">오늘의 영어회화</h1><p class="lead">날짜별 대본 · 교정 · 말하기 복습</p><div class="group-list">'+conversations.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<a class="row" href="#/conversation/'+x.date+'"><span class="ic c-indigo">A/B</span><span class="t"><b>'+esc(x.title)+'</b><small>'+esc(x.date)+'</small></span>'+chev+'</a>').join('')+'</div>',1);
   const practice = mode === 'practice';
   const body = item.rows.map(([role,en,ko]) => practice && role === 'B' ? '<button class="drill"><span class="q"><i>B</i><span>'+esc(ko)+'</span></span><span class="peek">영어로 말한 뒤 정답 보기</span><span class="a"><div><p>'+esc(en)+'</p></div></span></button>' : '<section class="card"><b>'+role+'</b><p>'+esc(en)+'</p><small class="mute">'+esc(ko)+'</small></section>').join('');
@@ -287,6 +287,48 @@ function conversation(date, mode) {
   $('#cvscript').onclick=()=>location.hash='#/conversation/'+item.date;
   $('#cvpractice').onclick=()=>location.hash='#/conversation/'+item.date+'/practice';
   bindDrills();
+}
+
+
+const diarySeed = {"date":"2026-12-01","title":"A Productive Day","time":"","weather":"","photo":"","original":"I spent a day productive. I spent productive day, because I practice conversation with English.\nI spent on overwhelmed time because project, but it almost finish it, so I'm relieved.\nToday, I reflected on my past day. I want to make progress my life, but it is difficult for me to spend a time too busy. But from yesterday on, I manage to using a time. I looking forward to talking English skill. I'm determined, I'm try to.","corrected":"I spent a productive day. I practiced speaking English.\nLately, I have felt overwhelmed because of the project, but it is almost finished, so I am relieved.\nToday, I reflected on my past. I wanted to make progress in my life, but lately I have struggled with it because I've been too busy.\nBut since yesterday, I've managed to make time to study English.\nI am looking forward to speaking English fluently. I am determined to keep practicing speaking English.\nCome on, Haneul. You can do this!","ko":"오늘 알찬 하루를 보냈다. 영어 말하기를 연습했다. 그동안 프로젝트 때문에 벅찼지만 거의 끝나서 안도감이 든다. 과거를 돌아보니 발전하고 싶었지만 너무 바빠 어려움을 겪었다. 어제부터는 시간을 내서 영어 공부를 하고 있다. 영어를 유창하게 말할 날을 기대하며 꾸준히 연습하기로 결심했다. 하늘아, 해보자!","notes":"a productive day: 형용사 + 명사\nbecause of + 명사 / because + 절\nmake progress in / make time (관사 없음)\nsince yesterday + 현재완료\nmanage to: 실제로 해내다 / try to: 시도하다\nlook forward to + 동명사\nbe determined to + 동사원형\nkeep practicing speaking English: practicing speaking English 전체가 keep의 보충어, speaking English는 practicing의 목적어, English는 speaking의 목적어.","links":["forms","tense","inf3","gerund","gerund-idioms","preps"]};
+const diaryKey = 'journey.diaries';
+function diaries(){return Object.assign({[diarySeed.date]:diarySeed},store.get(diaryKey,{}));}
+function journey(date){
+ const day=/^\d{4}-\d{2}-\d{2}$/.test(date||'')?date:dkey();
+ const [y,m]=day.split('-').map(Number), first=new Date(y,m-1,1), count=new Date(y,m,0).getDate(), ds=diaries();
+ const prev=dkey(new Date(y,m-2,1)), next=dkey(new Date(y,m,1));
+ const cv=conversations.find(x=>x.date===day), entry=ds[day];
+ const cells=Array(first.getDay()).fill('<span></span>').concat(Array.from({length:count},(_,i)=>{
+ const k=dkey(new Date(y,m-1,i+1)), a=!!ds[k], b=conversations.some(x=>x.date===k);
+ return '<a aria-label="'+k+(a?' 일기':'')+(b?' 회화':'')+'" href="#/journey/'+k+'" style="text-align:center;padding:9px 0;border-radius:9px;text-decoration:none;color:inherit;'+(k===day?'outline:2px solid #6475d8;':'')+'">'+(i+1)+'<small style="display:block;min-height:12px;color:#6475d8">'+(a?'●':'')+(b?'◆':'')+'</small></a>';
+ })).join('');
+ setNav({back:{href:'#/',label:'홈'},title:'English Journey'});
+ render('<h1 class="large">English Journey</h1><p class="lead">나의 성장 기록 · 영어회화 · 영어일기</p><div class="group-list"><a class="row" href="#/conversation"><span class="ic c-indigo">A/B</span><span class="t"><b>Daily Conversation</b><small>영어회화 기록 · 말하기 복습</small></span>'+chev+'</a><a class="row" href="#/journey/edit/'+day+'"><span class="ic c-blue">✎</span><span class="t"><b>English Diary</b><small>일기 작성 · 수정</small></span>'+chev+'</a></div><div class="sec-h">학습 캘린더</div><section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><a href="#/journey/'+prev+'">‹ 이전</a><b>'+y+'년 '+m+'월</b><a href="#/journey/'+next+'">다음 ›</a></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px">'+['일','월','화','수','목','금','토'].map(x=>'<small style="text-align:center">'+x+'</small>').join('')+cells+'</div><p class="mute">● 일기 · ◆ 회화</p></section><div class="sec-h">'+day+' 기록</div><div class="group-list">'+(entry?'<a class="row" href="#/journey/diary/'+day+'">'+(entry.photo?'<img alt="일기 사진" style="width:48px;height:48px;object-fit:cover;border-radius:8px" src="'+esc(entry.photo)+'">':'<span class="ic c-blue">✎</span>')+'<span class="t"><b>'+esc(entry.title)+'</b><small>'+esc(entry.time||'')+' '+esc(entry.weather||'')+'</small></span>'+chev+'</a>':'<a class="row" href="#/journey/edit/'+day+'"><span class="t">+ 영어일기 등록</span>'+chev+'</a>')+(cv?'<a class="row" href="#/conversation/'+day+'"><span class="ic c-indigo">A/B</span><span class="t"><b>'+esc(cv.title)+'</b><small>영어회화</small></span>'+chev+'</a>':'')+'</div>',1);
+}
+function diaryDetail(day){
+ const d=diaries()[day];if(!d)return diaryEdit(day);
+ setNav({back:{href:'#/journey/'+day,label:'Journey'},title:'English Diary'});
+ const section=(title,value)=>value?'<div class="sec-h">'+title+'</div><section class="card"><p style="white-space:pre-wrap">'+esc(value)+'</p></section>':'';
+ render('<h1 class="large">'+esc(d.title)+'</h1><p class="lead">'+esc(day+' '+(d.time||'')+' '+(d.weather||''))+'</p>'+(d.photo?'<img alt="일기 사진" style="width:100%;max-height:360px;object-fit:contain;border-radius:12px" src="'+esc(d.photo)+'">':'')+section('교정본',d.corrected)+section('영어 원문',d.original)+section('한국어 해석',d.ko)+section('교정 및 문법',d.notes)+'<div class="group-list">'+(d.links||[]).map(id=>CH.find(c=>c.id===id)).filter(Boolean).map(c=>'<a class="row" href="#/h/'+c.id+'"><span class="t"><b>'+esc(c.title)+'</b><small>H-class 과외노트</small></span>'+chev+'</a>').join('')+'</div><a class="btn-primary" href="#/journey/edit/'+day+'">수정</a>',2);
+}
+function diaryEdit(day){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day||''))day=dkey();
+ const d=diaries()[day]||{}, field=(id,label,type='text')=>'<label style="display:block;margin:12px 0">'+label+'<input id="j-'+id+'" type="'+type+'" value="'+esc(d[id]||'')+'" style="display:block;width:100%;padding:10px;border:1px solid #8886;border-radius:8px;background:transparent;color:inherit"></label>', area=(id,label)=>'<label style="display:block;margin:12px 0">'+label+'<textarea id="j-'+id+'" rows="5" style="display:block;width:100%;padding:10px;border:1px solid #8886;border-radius:8px;background:transparent;color:inherit">'+esc(d[id]||'')+'</textarea></label>';
+ setNav({back:{href:'#/journey/'+day,label:'Journey'},title:'일기 작성'});
+ render('<h1 class="large">영어일기 작성</h1><section class="card"><form id="j-form"><label>날짜<input id="j-date" type="date" required value="'+day+'" style="display:block;width:100%"></label>'+field('time','시간','time')+'<label>날씨<select id="j-weather" style="display:block;width:100%">'+['','맑음','흐림','비','눈','바람'].map(w=>'<option '+(w===(d.weather||'')?'selected':'')+'>'+w+'</option>').join('')+'</select></label>'+field('title','제목')+'<label>사진<input id="j-photo" type="file" accept="image/*" style="display:block;width:100%"></label><button type="button" id="j-remove">사진 제거</button>'+area('original','영어 원문')+area('corrected','교정본')+area('ko','한국어 해석')+area('notes','교정 및 문법')+'<p>관련 H-class 문법</p>'+CH.map(c=>'<label style="display:block"><input type="checkbox" name="j-link" value="'+c.id+'" '+((d.links||[]).includes(c.id)?'checked':'')+'> '+esc(c.title)+'</label>').join('')+'<p id="j-error" role="alert"></p><button class="btn-primary" type="submit">저장</button></form></section>',2);
+ let photo=d.photo||'';
+ $('#j-remove').onclick=()=>{photo='';$('#j-photo').value='';};
+ $('#j-form').onsubmit=async e=>{
+ e.preventDefault();const k=$('#j-date').value, title=$('#j-title').value.trim(), error=$('#j-error');
+ if(!title){error.textContent='제목을 입력하세요.';return;}
+ if(k!==day&&diaries()[k]){error.textContent='해당 날짜에 이미 일기가 있습니다.';return;}
+ try{
+ const f=$('#j-photo').files[0];if(f){const url=URL.createObjectURL(f);try{const im=new Image();im.src=url;await im.decode();const ratio=Math.min(1,1000/Math.max(im.width,im.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(im.width*ratio));canvas.height=Math.max(1,Math.round(im.height*ratio));canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);photo=canvas.toDataURL('image/jpeg',0.7);}finally{URL.revokeObjectURL(url);}}
+ const obj={date:k,title,photo,links:Array.from(document.querySelectorAll('input[name="j-link"]:checked'),x=>x.value)};
+ for(const id of ['time','weather','original','corrected','ko','notes'])obj[id]=$('#j-'+id).value;
+ const log=diaries();if(k!==day){log[day]=null;}log[k]=obj;localStorage.setItem(diaryKey,JSON.stringify(log));location.hash='#/journey/diary/'+k;
+ }catch(err){error.textContent='저장하지 못했습니다. 사진 크기나 기기 저장 공간을 확인하세요.';}
+ };
 }
 
 /* ── Router ── */
@@ -300,6 +342,7 @@ function route() {
     return chapter(p[1], p[2]);
   }
   if (p[0] === 'toeic') return window.TOEIC ? window.TOEIC.route(p.slice(1)) : soon('TOEIC 850+', '목표 점수 850점 이상');
+  if (p[0] === 'journey') return p[1]==='edit'?diaryEdit(p[2]):p[1]==='diary'?diaryDetail(p[2]):journey(p[1]);
   if (p[0] === 'conversation') return conversation(p[1], p[2]);
   if (p[0] === 'settings') return settings();
   if (p[0] === 'speaking') return soon('Speaking IH', '토익스피킹 Intermediate High');
