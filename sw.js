@@ -1,6 +1,6 @@
 // 오프라인에서도 열리도록 캐시. 내용을 고치면 VERSION 숫자를 올리세요.
-const VERSION = 'v23';
-const FILES = ['./', 'index.html', 'styles.css?v=12', 'data.js?v=12', 'app.js?v=12', 'manifest.webmanifest',
+const VERSION = 'v24';
+const FILES = ['./', 'index.html', 'styles.css?v=13', 'data.js?v=12', 'app.js?v=13', 'manifest.webmanifest',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'toeic.js?v=8'];
 
 self.addEventListener('install', e => {
