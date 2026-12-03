@@ -277,10 +277,75 @@ window.UI = { setNav, render, esc, store, chev, check, $ };
 
 /* Daily conversation archive */
 const conversations = [{"date":"2026-12-01","title":"업무와 취미","rows":[["A","Hi! How are you?","안녕! 어떻게 지내?"],["B","I'm good. How about you?","잘 지내. 너는?"],["A","I'm doing great! What's been keeping you busy these days?","잘 지내! 요즘 뭐 때문에 바빠?"],["B","Currently, I'm a little busy because I'm managing a project, but it's almost finished.","프로젝트를 관리하느라 조금 바쁘지만 거의 끝났어."],["A","That sounds like a lot of work. What kind of project are you managing?","어떤 프로젝트를 관리하고 있어?"],["B","I'm managing a system using forest watershed data.","산림유역 데이터를 활용하는 시스템을 관리하고 있어."],["A","Is it a challenging project?","어려운 프로젝트야?"],["B","It has a relatively small budget, but it's quite challenging because we have to develop a lot of features.","예산은 적지만 개발할 기능이 많아서 어려워."],["A","Do you have to work on it late at night?","야근해야 해?"],["B","Sometimes I have to work late, but I don't want to because this project has a very small budget. So I don't want to spend too much time on it.","가끔 야근하지만 예산이 적어서 너무 많은 시간을 쓰고 싶지 않아."],["A","I totally get that. Working late for a small project feels like it's not worth it. What do you usually do to relax after you finish working?","이해해. 퇴근 후 보통 뭐 하면서 쉬어?"],["B","I usually play PC games, especially FPS games. These days, I've been playing Overwatch.","주로 PC 게임, 특히 FPS 게임을 해. 요즘은 오버워치를 해."],["A","What do you like about Overwatch?","오버워치의 어떤 점이 좋아?"],["B","This game doesn't have many characters, but each character has special abilities.","캐릭터가 많지는 않지만 각각 특별한 능력이 있어."],["A","Which one is your favorite?","가장 좋아하는 캐릭터는?"],["B","My favorite character is Anran. She's a Chinese character. She attacks nearby enemies with her flaming fans.","안란이야. 중국 캐릭터이고 불꽃 부채로 주변 적을 공격해."]],"fixes":[["work late night","work late","야근하다"],["this project is very small budget","this project has a very small budget","예산이 적다"],["spend time in this project","spend time on this project","spend time on + 대상"],["wanna want to","wanna / want to","wanna = want to"],["this game don't have","this game doesn't have","3인칭 단수"],["each characters have","each character has","each + 단수명사 + 단수동사"],["a forest watersheds","forest watershed data","data는 여기서 불가산명사"]],"grammar":[["a system using forest watershed data","현재분사: a system that uses forest watershed data"],["a project related to forests and watersheds","a project that is related to forests and watersheds"],["a report written in English","과거분사: a report that was written in English"],["I solved a problem discussed in yesterday's meeting.","solved는 본동사, discussed는 과거분사"]]}];
+const learning = window.JourneyLearning;
+const journeyToday = () => learning.today();
+const studyDays = () => learning.read().records;
+const archiveDates = () => [...new Set([...conversations.map(item => item.date),
+  ...Object.keys(studyDays()).filter(date => studyDays()[date].conversation.length)])].sort().reverse();
+
+function studyFields(item) {
+  return [['영어 원문', item.original], ['교정 문장', item.corrected], ['자연스러운 표현', item.natural],
+    ['문법 설명', item.grammarKo], ['복습 표현', item.reviewExpressions?.join(' · ')]]
+    .filter(([, value]) => value).map(([label, value]) =>
+      '<dt>' + label + '</dt><dd>' + esc(value) + '</dd>').join('');
+}
+
+function learningImport() {
+  setNav({back:{href:'#/journey',label:'Journey'},title:'학습 기록 가져오기'});
+  render('<h1 class="large">학습 기록 가져오기</h1><section class="card"><p>Dashboard에서 만든 JSON을 선택하세요. 가져온 일기와 회화는 이 브라우저에 저장됩니다.</p><label>학습 기록 JSON <input id="j-import" type="file" accept=".json,application/json"></label><p id="j-result" role="status"></p></section>',2);
+  $('#j-import').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const result = $('#j-result');
+    try {
+      learning.importRecords(JSON.parse(await file.text()));
+      result.textContent = '학습 기록을 가져왔습니다.';
+    } catch (error) {
+      result.textContent = error instanceof SyntaxError ? 'JSON 파일 형식을 확인하세요.' : error.message;
+    } finally {
+      event.target.value = '';
+    }
+  };
+}
+
+function reviewTasks() {
+  return learning.tasks(learning.read(), conversations, diaries());
+}
+
+function learningReview(date) {
+  const day = learning.validDate(date) ? date : journeyToday();
+  const fromCalendar = learning.validDate(date);
+  const tasks = reviewTasks().filter(task => fromCalendar ? task.due === day : true);
+  const groups = fromCalendar ? [['예정 및 완료', tasks]] : [
+    ['오늘까지 복습', tasks.filter(task => !task.done && task.due <= day)],
+    ['예정', tasks.filter(task => !task.done && task.due > day)],
+    ['완료', tasks.filter(task => task.done)]
+  ];
+  setNav({back:{href:'#/journey/'+day,label:'Journey'},title:'1·3·7일 복습'});
+  render('<h1 class="large">1·3·7일 복습</h1><p class="lead">'+day+'</p>'+groups.map(([label, items]) =>
+    '<h2 class="sec-h">'+label+'</h2><section class="card">'+(items.length ? items.map(task =>
+      '<div class="j-review-item"><label><input type="checkbox" '+(task.done?'checked':'')+' data-task="'+esc(task.key)+'"> '+
+      esc(task.expressions.join(' · '))+'</label><small><a href="'+task.href+'">'+task.date+' 학습</a> · '+task.interval+'일차 · '+task.due+'</small></div>'
+    ).join('') : '<p class="mute">복습할 표현이 없습니다.</p>')+'</section>').join('')+'<p id="j-review-error" role="alert"></p>',2);
+  document.querySelectorAll('[data-task]').forEach(box => box.onchange = () => {
+    try {
+      learning.mark(box.dataset.task, box.checked);
+    } catch {
+      box.checked = !box.checked;
+      $('#j-review-error').textContent = '복습 상태를 저장하지 못했습니다.';
+    }
+  });
+}
+
 function conversation(date, mode) {
-  const item = conversations.find(x => x.date === date);
+  const legacy = conversations.find(x => x.date === date);
+  const records = studyDays();
+  const imported = records[date]?.conversation ?? [];
+  const item = legacy || (imported.length ? {date, title:'Daily Conversation', rows:[], fixes:[], grammar:[]} : null);
+  const details = imported.map(entry => '<section class="card"><dl class="j-study-fields">'+studyFields(entry)+'</dl></section>').join('');
   setNav({back:{href:item?'#/conversation':'#/journey',label:item?'회화 기록':'Journey'},title:'오늘의 영어회화'});
-  if (!item) return render('<h1 class="large">오늘의 영어회화</h1><p class="lead">날짜별 대본 · 교정 · 말하기 복습</p><div class="group-list">'+conversations.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<a class="row" href="#/conversation/'+x.date+'"><span class="ic c-indigo">A/B</span><span class="t"><b>'+esc(x.title)+'</b><small>'+esc(x.date)+'</small></span>'+chev+'</a>').join('')+'</div>',1);
+  if (!item) return render('<h1 class="large">오늘의 영어회화</h1><p class="lead">날짜별 대본 · 교정 · 말하기 복습</p><div class="group-list">'+archiveDates().map(date => conversations.find(item => item.date === date) || {date, title:records[date].conversation[0].title || 'Daily Conversation'}).map(x=>'<a class="row" href="#/conversation/'+x.date+'"><span class="ic c-indigo">A/B</span><span class="t"><b>'+esc(x.title)+'</b><small>'+esc(x.date)+'</small></span>'+chev+'</a>').join('')+'</div>',1);
+  if (!legacy) return render('<h1 class="large">Daily Conversation</h1><p class="lead">'+date+'</p>'+details,2);
   const practice = mode === 'practice';
   const body = item.rows.map(([role,en,ko]) => practice && role === 'B' ? '<button class="drill"><span class="q"><i>B</i><span>'+esc(ko)+'</span></span><span class="peek">영어로 말한 뒤 정답 보기</span><span class="a"><div><p>'+esc(en)+'</p></div></span></button>' : '<section class="card"><b>'+role+'</b><p>'+esc(en)+'</p><small class="mute">'+esc(ko)+'</small></section>').join('');
   render('<h1 class="large">'+esc(item.title)+'</h1><p class="lead">'+item.date+'</p><div class="seg"><button id="cvscript" class="'+(!practice?'on':'')+'">대본</button><button id="cvpractice" class="'+(practice?'on':'')+'">말하기 복습</button></div>'+body+'<div class="sec-h">교정 표현</div><div class="fixlist"><div class="fixes">'+item.fixes.map(f=>'<div><s>'+esc(f[0])+'</s><b>'+esc(f[1])+'</b><small>'+esc(f[2])+'</small></div>').join('')+'</div></div><div class="sec-h">분사 문법</div><section class="card">'+item.grammar.map(g=>'<p><b>'+esc(g[0])+'</b><br><small>'+esc(g[1])+'</small></p>').join('')+'</section>',2);
@@ -290,54 +355,66 @@ function conversation(date, mode) {
 }
 
 
-const diarySeed = {"date":"2026-12-01","title":"A Productive Day","time":"","weather":"","photo":"","original":"I spent a day productive. I spent productive day, because I practice conversation with English.\nI spent on overwhelmed time because project, but it almost finish it, so I'm relieved.\nToday, I reflected on my past day. I want to make progress my life, but it is difficult for me to spend a time too busy. But from yesterday on, I manage to using a time. I looking forward to talking English skill. I'm determined, I'm try to.","corrected":"I spent a productive day. I practiced speaking English.\nLately, I have felt overwhelmed because of the project, but it is almost finished, so I am relieved.\nToday, I reflected on my past. I wanted to make progress in my life, but lately I have struggled with it because I've been too busy.\nBut since yesterday, I've managed to make time to study English.\nI am looking forward to speaking English fluently. I am determined to keep practicing speaking English.\nCome on, Haneul. You can do this!","ko":"오늘 알찬 하루를 보냈다. 영어 말하기를 연습했다. 그동안 프로젝트 때문에 벅찼지만 거의 끝나서 안도감이 든다. 과거를 돌아보니 발전하고 싶었지만 너무 바빠 어려움을 겪었다. 어제부터는 시간을 내서 영어 공부를 하고 있다. 영어를 유창하게 말할 날을 기대하며 꾸준히 연습하기로 결심했다. 하늘아, 해보자!","notes":"a productive day: 형용사 + 명사\nbecause of + 명사 / because + 절\nmake progress in / make time (관사 없음)\nsince yesterday + 현재완료\nmanage to: 실제로 해내다 / try to: 시도하다\nlook forward to + 동명사\nbe determined to + 동사원형\nkeep practicing speaking English: practicing speaking English 전체가 keep의 보충어, speaking English는 practicing의 목적어, English는 speaking의 목적어.","links":["forms","tense","inf3","gerund","gerund-idioms","preps"]};
+const diarySeed = {"date":"2026-12-01","title":"A Productive Day","time":"","weather":"","photo":"","corrected":"I spent a productive day. I practiced speaking English.\nLately, I have felt overwhelmed because of the project, but it is almost finished, so I am relieved.\nToday, I reflected on my past. I wanted to make progress in my life, but lately I have struggled with it because I've been too busy.\nBut since yesterday, I've managed to make time to study English.\nI am looking forward to speaking English fluently. I am determined to keep practicing speaking English.\nCome on, Haneul. You can do this!","ko":"오늘 알찬 하루를 보냈다. 영어 말하기를 연습했다. 그동안 프로젝트 때문에 벅찼지만 거의 끝나서 안도감이 든다. 과거를 돌아보니 발전하고 싶었지만 너무 바빠 어려움을 겪었다. 어제부터는 시간을 내서 영어 공부를 하고 있다. 영어를 유창하게 말할 날을 기대하며 꾸준히 연습하기로 결심했다. 하늘아, 해보자!","notes":"a productive day: 형용사 + 명사\nbecause of + 명사 / because + 절\nmake progress in / make time (관사 없음)\nsince yesterday + 현재완료\nmanage to: 실제로 해내다 / try to: 시도하다\nlook forward to + 동명사\nbe determined to + 동사원형\nkeep practicing speaking English: practicing speaking English 전체가 keep의 보충어, speaking English는 practicing의 목적어, English는 speaking의 목적어.","links":["forms","tense","inf3","gerund","gerund-idioms","preps"]};
 const diaryKey = 'journey.diaries';
-const diarySeedDec2 = {"date":"2026-12-02","title":"Preparing for a Presentation (Practice Diary)","time":"","weather":"","photo":"","original":"Today, I was told by my coworker that there is an important presentation next week.\nApparently, our team is starting to prepare for the presentation tomorrow.\nI was told by my coworker to review the presentation materials.","corrected":"Today, I was told by my coworker that there is an important presentation next week.\nApparently, our team is starting to prepare for the presentation tomorrow.\nI was told by my coworker to review the presentation materials.","ko":"오늘 회사 동료에게 다음 주에 중요한 발표가 있다고 들었다.\n듣자 하니 우리 팀은 내일부터 발표 준비를 시작할 예정이라고 한다.\n나는 동료에게 발표 자료를 검토하라는 말을 들었다.","notes":"I was told that + 절: ~라고 들었다.\nI was told to + 동사원형: ~하라는 말을 들었다.\nApparently: 듣자 하니.\nbe + -ing: 예정된 미래 일정.\nprepare for + 명사: ~을 준비하다.","links":["forms","tense","inf3","preps"]};
-function diaries(){return Object.assign({[diarySeed.date]:diarySeed,[diarySeedDec2.date]:diarySeedDec2},store.get(diaryKey,{}));}
+const diarySeedDec2 = {"date":"2026-12-02","title":"Preparing for a Presentation (Practice Diary)","time":"","weather":"","photo":"","corrected":"Today, I was told by my coworker that there is an important presentation next week.\nApparently, our team is starting to prepare for the presentation tomorrow.\nI was told by my coworker to review the presentation materials.","ko":"오늘 회사 동료에게 다음 주에 중요한 발표가 있다고 들었다.\n듣자 하니 우리 팀은 내일부터 발표 준비를 시작할 예정이라고 한다.\n나는 동료에게 발표 자료를 검토하라는 말을 들었다.","notes":"I was told that + 절: ~라고 들었다.\nI was told to + 동사원형: ~하라는 말을 들었다.\nApparently: 듣자 하니.\nbe + -ing: 예정된 미래 일정.\nprepare for + 명사: ~을 준비하다.","links":["forms","tense","inf3","preps"]};
+function diaries() {
+  const imported = Object.fromEntries(Object.entries(studyDays()).filter(([,day]) => day.diary)
+    .map(([date,day]) => [date, { ...day.diary, date, title:day.diary.title || 'English Diary', notes:day.diary.grammarKo }]));
+  return { [diarySeed.date]:diarySeed, [diarySeedDec2.date]:{...diarySeedDec2, practice:true}, ...imported, ...store.get(diaryKey,{}) };
+}
 function journey(date){
- const day=/^\d{4}-\d{2}-\d{2}$/.test(date||'')?date:dkey();
+ const day=learning.validDate(date)?date:journeyToday();
  const [y,m]=day.split('-').map(Number), first=new Date(y,m-1,1), count=new Date(y,m,0).getDate(), ds=diaries();
  const prev=dkey(new Date(y,m-2,1)), next=dkey(new Date(y,m,1));
- const cv=conversations.find(x=>x.date===day), entry=ds[day];
+ const available = new Set(archiveDates());
+ const reviews = reviewTasks();
+ const pending = new Set(reviews.filter(task=>!task.done).map(task=>task.due));
+ const today = journeyToday();
+ const cv=conversations.find(x=>x.date===day) || (available.has(day) ? {title:'Daily Conversation'} : null), entry=ds[day];
  const cells=Array(first.getDay()).fill('<span></span>').concat(Array.from({length:count},(_,i)=>{
- const k=dkey(new Date(y,m-1,i+1)), a=!!ds[k], b=conversations.some(x=>x.date===k);
- return '<a aria-label="'+k+(a?' 일기':'')+(b?' 회화':'')+'" href="#/journey/'+k+'" class="j-day '+(k===day?'selected ':'')+(k===dkey()?'current':'')+'">'+(i+1)+'<small class="j-mark">'+(a?'<i class="j-dot diary"></i>':'')+(b?'<i class="j-dot talk"></i>':'')+'</small></a>';
+ const k=dkey(new Date(y,m-1,i+1)), a=!!ds[k]&&!ds[k].practice, b=available.has(k), r=pending.has(k);
+ return '<a aria-label="'+k+(a?' 일기':'')+(b?' 회화':'')+(r?' 복습':'')+'" '+(k===day?'aria-current="date" ':'')+'href="#/journey/'+k+'" class="j-day '+(k===day?'selected ':'')+(k===today?'current':'')+'">'+(i+1)+'<small class="j-mark">'+(a?'<i class="j-dot diary"></i>':'')+(b?'<i class="j-dot talk"></i>':'')+(r?'<i class="j-dot review"></i>':'')+'</small></a>';
  })).join('');
  setNav({back:{href:'#/',label:'홈'},title:'English Journey'});
- render('<h1 class="large">English Journey</h1><p class="lead">나의 성장 기록 · 영어회화 · 영어일기</p><div class="group-list"><a class="row" href="#/conversation"><span class="ic c-indigo">A/B</span><span class="t"><b>Daily Conversation</b><small>영어회화 기록 · 말하기 복습</small></span>'+chev+'</a><a class="row" href="#/journey/diary"><span class="ic c-blue">✎</span><span class="t"><b>English Diary</b><small>일기 작성 · 수정</small></span>'+chev+'</a></div><div class="sec-h">학습 캘린더</div><section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><a href="#/journey/'+prev+'">‹ 이전</a><b>'+y+'년 '+m+'월</b><a href="#/journey/'+next+'">다음 ›</a></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px">'+['일','월','화','수','목','금','토'].map(x=>'<small style="text-align:center">'+x+'</small>').join('')+cells+'</div><p class="mute"><span class="j-dot diary"></span> 일기 &nbsp; <span class="j-dot talk"></span> 회화</p></section><div class="sec-h">'+day+' 기록</div><div class="group-list">'+(entry?'<a class="row" href="#/journey/diary/'+day+'">'+(entry.photo?'<img alt="일기 사진" style="width:48px;height:48px;object-fit:cover;border-radius:8px" src="'+esc(entry.photo)+'">':'<span class="ic c-blue">✎</span>')+'<span class="t"><b>'+esc(entry.title)+'</b><small>'+esc(entry.time||'')+' '+esc(entry.weather||'')+'</small></span>'+chev+'</a>':'<a class="row" href="#/journey/edit/'+day+'"><span class="t">+ 영어일기 등록</span>'+chev+'</a>')+(cv?'<a class="row" href="#/conversation/'+day+'"><span class="ic c-indigo">A/B</span><span class="t"><b>'+esc(cv.title)+'</b><small>영어회화</small></span>'+chev+'</a>':'')+'</div>',1);
+ render('<h1 class="large">English Journey</h1><p class="lead">나의 성장 기록 · 영어회화 · 영어일기</p><div class="group-list"><a class="row" href="#/conversation"><span class="ic c-indigo">A/B</span><span class="t"><b>Daily Conversation</b><small>영어회화 기록 · 말하기 복습</small></span>'+chev+'</a><a class="row" href="#/journey/diary"><span class="ic c-blue">✎</span><span class="t"><b>English Diary</b><small>일기 작성 · 수정</small></span>'+chev+'</a><a class="row" href="#/journey/review"><span class="ic c-blue">↻</span><span class="t"><b>1·3·7일 복습</b><small>예정된 복습과 완료 내역</small></span>'+chev+'</a><a class="row" href="#/journey/import"><span class="ic c-indigo">↓</span><span class="t"><b>학습 기록 가져오기</b><small>Dashboard JSON</small></span>'+chev+'</a></div><div class="sec-h">학습 캘린더</div><section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><a href="#/journey/'+prev+'">‹ 이전</a><b>'+y+'년 '+m+'월</b><a href="#/journey/'+next+'">다음 ›</a></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px">'+['일','월','화','수','목','금','토'].map(x=>'<small style="text-align:center">'+x+'</small>').join('')+cells+'</div><p class="mute"><span class="j-dot diary"></span> 일기 &nbsp; <span class="j-dot talk"></span> 회화 &nbsp; <span class="j-dot review"></span> 복습</p></section><div class="sec-h">'+day+' 기록</div><div class="group-list">'+(entry?'<a class="row" href="#/journey/diary/'+day+'">'+(entry.photo?'<img alt="일기 사진" style="width:48px;height:48px;object-fit:cover;border-radius:8px" src="'+esc(entry.photo)+'">':'<span class="ic c-blue">✎</span>')+'<span class="t"><b>'+esc(entry.title)+'</b><small>'+(entry.practice?'연습 예시':esc(entry.time||'')+' '+esc(entry.weather||''))+'</small></span>'+chev+'</a>':'<a class="row" href="#/journey/edit/'+day+'"><span class="t">+ 영어일기 등록</span>'+chev+'</a>')+(cv?'<a class="row" href="#/conversation/'+day+'"><span class="ic c-indigo">A/B</span><span class="t"><b>'+esc(cv.title)+'</b><small>영어회화</small></span>'+chev+'</a>':'')+(reviews.some(task=>task.due===day)?'<a class="row" href="#/journey/review/'+day+'"><span class="t">이 날짜의 복습</span>'+chev+'</a>':'')+'</div>',1);
 }
 const journeyParagraphs=[["I spent a productive day. I practiced speaking English.","오늘 알찬 하루를 보냈다. 영어 말하기를 연습했다.",[["parts","형용사 + 명사"],["gerund","practice + 동명사"]]],["Lately, I have felt overwhelmed because of the project, but it is almost finished, so I am relieved.","그동안 프로젝트 때문에 벅찼지만 거의 끝나서 안도감이 든다.",[["tense","현재완료"],["preps","because of + 명사"],["forms","2형식"]]],["Today, I reflected on my past. I wanted to make progress in my life, but lately I have struggled with it because I've been too busy.","오늘 과거를 돌아보았다. 발전하고 싶었지만 그동안 너무 바빠 어려움을 겪었다.",[["inf-verbs","want to + 동사원형"],["tense","현재완료"],["conj","because + 절"]]],["But since yesterday, I've managed to make time to study English.","하지만 어제부터 어떻게든 시간을 내서 영어 공부를 하고 있다.",[["tense","since + 현재완료"],["inf-verbs","manage to"],["inf3","목적의 to부정사"]]],["I am looking forward to speaking English fluently.","영어를 유창하게 말하게 될 날을 기대한다.",[["gerund-idioms","look forward to + 동명사"],["parts","부사"]]],["I am determined to keep practicing speaking English.","영어 말하기 연습을 계속하기로 굳게 결심했다.",[["forms","2형식"],["inf3","형용사 + to부정사"],["gerund","keep · practice + 동명사"]]],["Come on, Haneul. You can do this!","하늘아, 해보자!",[["modals","can + 동사원형"]]]];
 function diaryList(){
- setNav({back:{href:'#/journey',label:'Journey'},title:'English Diary',act:'<a href="#/journey/edit/'+dkey()+'">＋</a>'});
+ setNav({back:{href:'#/journey',label:'Journey'},title:'English Diary',act:'<a href="#/journey/edit/'+journeyToday()+'">＋</a>'});
  const entries=Object.values(diaries()).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date));
- render('<h1 class="large">English Diary</h1><p class="lead">하루의 영어 기록</p><div class="group-list">'+entries.map(d=>'<a class="row" href="#/journey/diary/'+d.date+'"><span class="ic c-blue">✎</span><span class="t"><b>'+esc(d.title)+'</b><small>'+esc(d.date)+'</small></span>'+chev+'</a>').join('')+'</div><a class="btn-primary" href="#/journey/edit/'+dkey()+'">오늘의 일기 작성</a>',1);
+ render('<h1 class="large">English Diary</h1><p class="lead">하루의 영어 기록</p><div class="group-list">'+entries.map(d=>'<a class="row" href="#/journey/diary/'+d.date+'"><span class="ic c-blue">✎</span><span class="t"><b>'+esc(d.title)+'</b><small>'+esc(d.date)+'</small></span>'+chev+'</a>').join('')+'</div><a class="btn-primary" href="#/journey/edit/'+journeyToday()+'">오늘의 일기 작성</a>',1);
 }
 function diaryDetail(day){
  if(!day)return diaryList();
+ if (!learning.validDate(day)) return diaryList();
  const d=diaries()[day];if(!d)return diaryEdit(day);
  setNav({back:{href:'#/journey/'+day,label:'Journey'},title:'English Diary',act:'<a href="#/journey/edit/'+day+'">수정</a>'});
  const seed=d.corrected===diarySeed.corrected && d.ko===diarySeed.ko;
  const en=(d.corrected||d.original||'').split(/\n+/).filter(Boolean), ko=(d.ko||'').split(/\n+/).filter(Boolean);
  const rows=seed?journeyParagraphs:en.map((p,i)=>[p,ko.length===en.length?ko[i]:'',[]]);
  const chips=links=>links.filter(([id])=>CH.some(c=>c.id===id)).map(([id,label])=>'<a class="j-chip" href="#/h/'+id+'">'+esc(label)+' <span aria-hidden="true">›</span></a>').join('');
- render('<article class="j-entry"><p class="j-date">'+esc(day+' '+(d.time||'')+' '+(d.weather||''))+'</p><h1 class="large">'+esc(d.title)+'</h1>'+(d.photo?'<img class="j-cover" alt="일기 사진" src="'+esc(d.photo)+'">':'')+rows.map(([en,ko,links])=>'<section class="j-paragraph"><p class="j-en">'+esc(en)+'</p>'+(ko?'<p class="j-ko">'+esc(ko)+'</p>':'')+'<div class="j-chips">'+chips(links)+'</div></section>').join('')+(!seed&&ko.length!==en.length&&d.ko?'<p class="j-ko">'+esc(d.ko)+'</p>':'')+(!seed&&d.notes?'<section class="card j-notes"><h3>핵심 문법</h3><p class="j-ko">'+esc(d.notes)+'</p></section>':'')+(!seed?'<div class="j-chips">'+chips((d.links||[]).map(id=>[id,CH.find(c=>c.id===id)?.title||id]))+'</div>':'')+'</article>',2);
+ render('<article class="j-entry"><p class="j-date">'+esc(day+' '+(d.time||'')+' '+(d.weather||''))+'</p><h1 class="large">'+esc(d.title)+'</h1>'+(d.photo?'<img class="j-cover" alt="일기 사진" src="'+esc(d.photo)+'">':'')+(d.practice?'<p class="mute">연습 예시</p>':'')+(d.original&&d.corrected?'<details class="j-fold"><summary>영어 원문</summary><p class="j-en">'+esc(d.original)+'</p></details>':'')+rows.map(([en,ko,links])=>'<section class="j-paragraph"><p class="j-en">'+esc(en)+'</p>'+(ko?'<p class="j-ko">'+esc(ko)+'</p>':'')+'<div class="j-chips">'+chips(links)+'</div></section>').join('')+(!seed&&ko.length!==en.length&&d.ko?'<p class="j-ko">'+esc(d.ko)+'</p>':'')+(!seed&&d.notes?'<section class="card j-notes"><h3>핵심 문법</h3><p class="j-ko">'+esc(d.notes)+'</p></section>':'')+(!seed?'<div class="j-chips">'+chips((d.links||[]).map(id=>[id,CH.find(c=>c.id===id)?.title||id]))+'</div>':'')+(d.natural||d.reviewExpressions?.length?'<section class="card"><dl class="j-study-fields">'+studyFields({natural:d.natural,reviewExpressions:d.reviewExpressions})+'</dl></section>':'')+'</article>',2);
 }
 function diaryEdit(day){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(day||''))day=dkey();
- const d=diaries()[day]||{}, field=(id,label,type='text')=>'<label style="display:block;margin:12px 0">'+label+'<input id="j-'+id+'" type="'+type+'" value="'+esc(d[id]||'')+'" style="display:block;width:100%;padding:10px;border:1px solid #8886;border-radius:8px;background:transparent;color:inherit"></label>', area=(id,label)=>'<label style="display:block;margin:12px 0">'+label+'<textarea id="j-'+id+'" rows="5" style="display:block;width:100%;padding:10px;border:1px solid #8886;border-radius:8px;background:transparent;color:inherit">'+esc(d[id]||'')+'</textarea></label>';
+ if(!learning.validDate(day))day=journeyToday();
+ const d=diaries()[day]||{}, field=(id,label,type='text')=>'<label style="display:block;margin:12px 0">'+label+'<input id="j-'+id+'" type="'+type+'" value="'+esc(d[id]||'')+'" style="display:block;width:100%;padding:10px;border:1px solid #8886;border-radius:8px;background:transparent;color:inherit"></label>', area=(id,label)=>'<label style="display:block;margin:12px 0">'+label+'<textarea id="j-'+id+'" rows="5" style="display:block;width:100%;padding:10px;border:1px solid #8886;border-radius:8px;background:transparent;color:inherit">'+esc(id==='review'?(d.reviewExpressions||[]).join('\n'):d[id]||'')+'</textarea></label>';
  setNav({back:{href:'#/journey/'+day,label:'Journey'},title:'일기 작성'});
- render('<h1 class="large">영어일기 작성</h1><section class="card"><form id="j-form" class="j-form"><label>날짜<input id="j-date" type="date" required value="'+day+'" style="display:block;width:100%"></label>'+field('title','제목')+ '<details class="j-fold j-extra"><summary>날짜 외 추가 정보</summary>'+field('time','시간','time')+'<label>날씨<select id="j-weather" style="display:block;width:100%">'+['','맑음','흐림','비','눈','바람'].map(w=>'<option '+(w===(d.weather||'')?'selected':'')+'>'+w+'</option>').join('')+'</select></label><label class="j-upload">사진 추가<input id="j-photo" type="file" accept="image/*" style="display:block;width:100%"></label><img id="j-preview" alt="사진 미리보기" style="display:none"><button type="button" class="pbtn" id="j-remove">사진 제거</button></details>'+area('original','영어 원문')+ '<details class="j-fold"><summary>교정 및 문법 추가</summary>'+area('corrected','교정본')+area('ko','한국어 해석')+area('notes','교정 및 문법')+'<p>관련 H-class 문법</p>'+CH.map(c=>'<label style="display:block"><input type="checkbox" name="j-link" value="'+c.id+'" '+((d.links||[]).includes(c.id)?'checked':'')+'> '+esc(c.title)+'</label>').join('')+'</details><p id="j-error" role="alert"></p><button class="btn-primary" type="submit">저장</button></form></section>',2);
+ render('<h1 class="large">영어일기 작성</h1><section class="card"><form id="j-form" class="j-form"><label>날짜<input id="j-date" type="date" required value="'+day+'" style="display:block;width:100%"></label>'+field('title','제목')+ '<details class="j-fold j-extra"><summary>날짜 외 추가 정보</summary>'+field('time','시간','time')+'<label>날씨<select id="j-weather" style="display:block;width:100%">'+['','맑음','흐림','비','눈','바람'].map(w=>'<option '+(w===(d.weather||'')?'selected':'')+'>'+w+'</option>').join('')+'</select></label><label class="j-upload">사진 추가<input id="j-photo" type="file" accept="image/*" style="display:block;width:100%"></label><img id="j-preview" alt="사진 미리보기" style="display:none"><button type="button" class="pbtn" id="j-remove">사진 제거</button></details>'+area('original','영어 원문')+ '<details class="j-fold"><summary>교정 및 문법 추가</summary>'+area('corrected','교정본')+area('natural','자연스러운 표현')+area('review','복습 표현 (줄마다 한 개)')+area('ko','한국어 해석')+area('notes','교정 및 문법')+'<p>관련 H-class 문법</p>'+CH.map(c=>'<label style="display:block"><input type="checkbox" name="j-link" value="'+c.id+'" '+((d.links||[]).includes(c.id)?'checked':'')+'> '+esc(c.title)+'</label>').join('')+'</details><p id="j-error" role="alert"></p><button class="btn-primary" type="submit">저장</button></form></section>',2);
  let photo=d.photo||''; const preview=$('#j-preview'); const showPhoto=src=>{preview.src=src;preview.style.display=src?'block':'none';};showPhoto(photo); $('#j-photo').onchange=()=>{const f=$('#j-photo').files[0];if(f){const reader=new FileReader();reader.onload=()=>showPhoto(reader.result);reader.readAsDataURL(f);}};
  $('#j-remove').onclick=()=>{photo='';$('#j-photo').value='';showPhoto('');};
  $('#j-form').onsubmit=async e=>{
  e.preventDefault();const k=$('#j-date').value, title=$('#j-title').value.trim(), error=$('#j-error');
+ if(!learning.validDate(k)){error.textContent='유효한 날짜를 입력하세요.';return;}
  if(!title){error.textContent='제목을 입력하세요.';return;}
  if(k!==day&&diaries()[k]){error.textContent='해당 날짜에 이미 일기가 있습니다.';return;}
  try{
  const f=$('#j-photo').files[0];if(f){const url=URL.createObjectURL(f);try{const im=new Image();im.src=url;await im.decode();const ratio=Math.min(1,1000/Math.max(im.width,im.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(im.width*ratio));canvas.height=Math.max(1,Math.round(im.height*ratio));canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);photo=canvas.toDataURL('image/jpeg',0.7);}finally{URL.revokeObjectURL(url);}}
  const obj={date:k,title,photo,links:Array.from(document.querySelectorAll('input[name="j-link"]:checked'),x=>x.value)};
- for(const id of ['time','weather','original','corrected','ko','notes'])obj[id]=$('#j-'+id).value;
- const log=diaries();if(k!==day){log[day]=null;}log[k]=obj;localStorage.setItem(diaryKey,JSON.stringify(log));location.hash='#/journey/diary/'+k;
+ for(const id of ['time','weather','original','corrected','ko','notes','natural'])obj[id]=$('#j-'+id).value;
+ if(d.practice && !obj.original.trim())obj.practice=true;
+ obj.reviewExpressions=[...new Set($('#j-review').value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean))];
+ const log=store.get(diaryKey,{});if(k!==day){log[day]=null;}log[k]=obj;localStorage.setItem(diaryKey,JSON.stringify(log));location.hash='#/journey/diary/'+k;
  }catch(err){error.textContent='저장하지 못했습니다. 사진 크기나 기기 저장 공간을 확인하세요.';}
  };
 }
@@ -353,6 +430,8 @@ function route() {
     return chapter(p[1], p[2]);
   }
   if (p[0] === 'toeic') return window.TOEIC ? window.TOEIC.route(p.slice(1)) : soon('TOEIC 850+', '목표 점수 850점 이상');
+  if (p[0] === 'journey' && p[1] === 'review') return learningReview(p[2]);
+  if (p[0] === 'journey' && p[1] === 'import') return learningImport();
   if (p[0] === 'journey') return p[1]==='edit'?diaryEdit(p[2]):p[1]==='diary'?diaryDetail(p[2]):journey(p[1]);
   if (p[0] === 'conversation') return conversation(p[1], p[2]);
   if (p[0] === 'settings') return settings();

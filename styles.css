@@ -576,3 +576,15 @@ a.wrow{color:var(--text)}
 .j-mark{display:flex;justify-content:center;align-items:center;gap:4px;min-height:9px}
 .j-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--blue);vertical-align:middle}.j-dot.talk{background:#af52de}.j-day.selected .j-dot{background:white}
 .j-form{display:grid;gap:8px;min-width:0}.j-form label{display:block;min-width:0}.j-form input,.j-form textarea,.j-form select{box-sizing:border-box;max-width:100%;min-width:0}.j-form input:not([type=checkbox]),.j-form select,.j-form textarea{border:0!important;background:var(--fill)!important;margin:5px 0 8px;padding:12px!important;border-radius:12px!important}.j-form input[type=date],.j-form input[type=time]{appearance:none;-webkit-appearance:none;text-align:left}.j-form textarea{min-height:120px}.j-form input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:var(--blue);margin:8px}.j-form .j-fold{margin:0;padding:10px 0;border-top:1px solid var(--sep)}.j-form .j-fold summary{color:var(--blue);min-height:30px}.j-form .btn-primary{position:static;margin-top:4px}.j-notes{margin:18px 0}.j-notes .j-ko{margin:0}
+
+/* English Journey learning records and calendar */
+.j-dot.review { background: #ff9500; }
+.j-day.selected .j-dot.review { background: white; }
+.j-study-fields { margin: 0; }
+.j-study-fields dt { margin-top: .8rem; font-weight: 650; }
+.j-study-fields dd { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.j-review-item { padding: .7rem 0; }
+.j-review-item + .j-review-item { border-top: 1px solid #8884; }
+.j-review-item label { min-height: 36px; display: flex; align-items: center; gap: .5rem; }
+.j-review-item small { display: block; }
+#j-import { max-width: 100%; margin-top: .5rem; }
