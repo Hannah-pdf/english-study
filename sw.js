@@ -1,6 +1,6 @@
 // 오프라인에서도 열리도록 캐시. 내용을 고치면 VERSION 숫자를 올리세요.
-const VERSION = 'v29';
-const FILES = ['./', 'index.html', 'styles.css?v=15', 'data.js?v=12', 'journey-learning.js?v=1', 'app.js?v=17', '60-days-challenge/index.html', '60-days-challenge/curriculum.js?v=1', 'manifest.webmanifest',
+const VERSION = 'v31';
+const FILES = ['./', 'index.html', 'styles.css?v=15', 'data.js?v=12', 'journey-learning.js?v=1', 'app.js?v=17', '60-days-challenge/index.html', 'manifest.webmanifest',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'toeic.js?v=8'];
 
 self.addEventListener('install', e => {
