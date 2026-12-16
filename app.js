@@ -56,10 +56,9 @@ function home() {
       <div><h2>H-class ${Math.round(pct * 100)}%</h2><p>${total}개 챕터 중 ${d}개 학습 완료</p></div>
     </div>
     <div class="tiles">
-      <a class="tile j" href="60-days-challenge/index.html?v=35"><span class="badge">매일 10문장</span><div><h3>60 Days Challenge</h3><p>문법 · 영작 · AI 첨삭 · 쉐도잉</p></div><span class="big">60</span></a>
-      <a class="tile h" href="#/h"><span class="badge">과외 노트</span><div><h3>H-class</h3><p>문법 ${total}챕터 · 영작 ${drills.length}문장</p></div><span class="big">H</span></a>
-      <a class="tile t" href="#/toeic"><span class="badge">학습 중</span><div><h3>TOEIC 850+</h3><p>강의노트 · 단어 · 패러프레이징 · 오답노트</p></div><span class="big">850</span></a>
-      <a class="tile s" href="#/speaking"><span class="badge">준비 중</span><div><h3>Speaking IH</h3><p>토익스피킹 답변 템플릿</p></div><span class="big">IH</span></a>
+      <a class="tile j" href="60-days-challenge/index.html?v=35"><span class="badge">매일 10문장</span><div><h3>English Journey</h3><p>문법 · 영작 · AI 첨삭 · 쉐도잉</p></div><span class="big">60</span></a>
+      <a class="tile h" href="#/h"><span class="badge">과외 노트</span><div><h3>Tutoring Notes</h3><p>문법 ${total}챕터 · 영작 ${drills.length}문장</p></div><span class="big">H</span></a>
+      <a class="tile" style="background:#17664c;color:white" href="australia-ready/index.html"><span class="badge">12주 실전 훈련</span><div><h3>Australia Ready</h3><p>생활 · 알바 · 경력 · 면접 영어</p></div><span class="big">AU</span></a>
 
     </div>
     <div class="group-list"><a class="row" href="#/journey"><span class="ic c-indigo">🔒</span><span class="t"><b>개인 학습 기록</b><small>Daily Conversation · English Diary</small></span>${chev}</a></div>
