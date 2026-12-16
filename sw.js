@@ -1,7 +1,7 @@
 // 오프라인에서도 열리도록 캐시. 내용을 고치면 VERSION 숫자를 올리세요.
-const VERSION = 'v37';
-const FILES = ['./', 'index.html', 'styles.css?v=15', 'data.js?v=12', 'journey-learning.js?v=1', 'app.js?v=18', '60-days-challenge/index.html', '60-days-challenge/index.html?v=35', 'manifest.webmanifest',
-  'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'toeic.js?v=8'];
+const VERSION = 'v38';
+const FILES = ['./', 'index.html', 'styles.css?v=15', 'data.js?v=12', 'journey-learning.js?v=1', 'app.js?v=19', '60-days-challenge/index.html', '60-days-challenge/index.html?v=35', 'manifest.webmanifest',
+  'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'toeic.js?v=8', 'australia-ready/index.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
