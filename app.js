@@ -48,9 +48,9 @@ function home() {
   const t = dailyDrill();
   const past = Object.keys(store.get('h.daily', {})).length - 1;
   setNav({ title: '영어 공부', act: '<a href="#/settings" aria-label="설정" class="gear"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></a>' });
-  render(`
-    <h1 class="large">영어 공부</h1>
-    <p class="lead">${new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}</p>
+  render(`<div class="home">
+    <div class="home-head"><h1 class="large">영어 공부</h1>
+    <p class="lead">${new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}</p></div>
     <div class="hero">
       <svg class="ring" viewBox="0 0 66 66"><circle class="bg" cx="33" cy="33" r="29"/><circle class="fg" cx="33" cy="33" r="29" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" transform="rotate(-90 33 33)"/></svg>
       <div><h2>H-class ${Math.round(pct * 100)}%</h2><p>${total}개 챕터 중 ${d}개 학습 완료</p></div>
@@ -61,16 +61,16 @@ function home() {
       <a class="tile" style="background:#17664c;color:white" href="australia-ready/index.html"><span class="badge">12주 실전 훈련</span><div><h3>Australia Ready</h3><p>생활 · 알바 · 경력 · 면접 영어</p></div><span class="big">AU</span></a>
 
     </div>
-    <div class="group-list"><a class="row" href="#/journey"><span class="ic c-indigo">🔒</span><span class="t"><b>개인 학습 기록</b><small>Daily Conversation · English Diary</small></span>${chev}</a></div>
-    <div class="sec-h">오늘의 영작</div>
+    <div class="group-list home-journey"><a class="row" href="#/journey"><span class="ic c-indigo">🔒</span><span class="t"><b>개인 학습 기록</b><small>Daily Conversation · English Diary</small></span>${chev}</a></div>
+    <div class="home-today"><div class="sec-h">오늘의 영작</div>
     <button class="today" id="today" style="width:100%;text-align:left">
       <p class="ko">${esc(t.ko)}</p><p class="en">${esc(t.en)}</p>
       <div class="hint">탭해서 정답 보기 · <a href="#/h/${t.cid}">${esc(t.ct)} ›</a></div>
     </button>
     <div class="group-list" style="margin-top:10px">
       <a class="row" href="#/h/daily"><span class="ic c-indigo">◷</span><span class="t"><b>지난 오늘의 영작</b><small>${past > 0 ? `${past}일치 기록 · 어제 문장 다시 보기` : '내일부터 날짜별로 쌓여요'}</small></span>${chev}</a>
-    </div>
-  `, 0);
+    </div></div>
+  </div>`, 0);
   $('#today').onclick = e => { if (e.target.closest('a')) return; e.currentTarget.classList.toggle('show'); };
 }
 

@@ -60,6 +60,22 @@ main{max-width:760px;margin:0 auto;padding:0 16px calc(40px + var(--safe-b))}
 .tile.soon{opacity:.55}
 .tile .big{position:absolute;right:-6px;bottom:-24px;font-size:110px;font-weight:800;opacity:.14;letter-spacing:-.05em}
 @media(min-width:600px){.tiles{grid-template-columns:1fr 1fr}.tiles .tile.h{grid-column:span 2}}
+/* home on tablet: the first tile (English Journey) leads full width, the other two pair below */
+@media(min-width:600px) and (max-width:1023px){.home .tiles .tile.h{grid-column:auto}.home .tiles .tile:first-child{grid-column:span 2}}
+/* home on desktop web: wider page, three tiles in a row, progress + today's sentence side by side */
+@media(min-width:1024px){
+  body:has(.home) .nav-row,main:has(.home){max-width:1120px}
+  main:has(.home){padding-left:32px;padding-right:32px}
+  .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "tiles tiles" "hero today" "journey today";grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start;padding-top:12px}
+  .home-head{grid-area:head}
+  .home>.hero{grid-area:hero;margin:22px 0 12px}
+  .home>.tiles{grid-area:tiles;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .home>.tiles .tile.h{grid-column:auto}
+  .home .tile{min-height:168px}
+  .home-journey{grid-area:journey}
+  .home-today{grid-area:today}
+  .home .large{font-size:40px}
+}
 
 .today{background:var(--card);border-radius:var(--radius);padding:16px 18px}
 .today .ko{font-size:17px;font-weight:600;margin:0 0 10px}
