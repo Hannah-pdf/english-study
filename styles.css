@@ -76,6 +76,28 @@ main{max-width:760px;margin:0 auto;padding:0 16px calc(40px + var(--safe-b))}
   .home-today{grid-area:today}
   .home .large{font-size:40px}
 }
+/* Tutoring Notes on desktop web: wider pages, chapter list in two columns, chapter index sidebar */
+.ch-side{display:none}
+@media(min-width:1024px){
+  body:has(.wide) .nav-row,main:has(.wide){max-width:1120px}
+  main:has(.wide){padding-left:32px;padding-right:32px}
+  .hl .hl-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:none;overflow:visible}
+  .hl .hl-tools .row{background:var(--card);border-radius:var(--radius)}
+  .hl .hl-tools .row::before{display:none}
+  .hl #chl{column-count:2;column-gap:0;column-rule:.5px solid var(--sep)}
+  .hl #chl .row{break-inside:avoid}
+  .chp{display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:40px;align-items:start}
+  .ch-side{display:block;position:sticky;top:calc(var(--nav-h) + var(--safe-t) + 12px);max-height:calc(100vh - var(--nav-h) - var(--safe-t) - 32px);overflow-y:auto;background:var(--card);border-radius:var(--radius);padding:6px}
+  .ch-side a{display:flex;gap:8px;padding:8px 10px;border-radius:9px;color:var(--text);font-size:14px;line-height:1.35}
+  .ch-side a:hover{background:var(--fill)}
+  .ch-side a i{font-style:normal;color:var(--text3);min-width:20px;font-variant-numeric:tabular-nums}
+  .ch-side a[aria-current=page]{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);font-weight:600}
+  .ch-side a[aria-current=page] i{color:var(--blue)}
+  .ch-main{min-width:0;max-width:780px}
+  .drill-cols{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-items:start}
+  .drill-cols .bar-btns{grid-column:1/-1}
+  .wide .fixlist .fixes{grid-template-columns:1fr 1fr;gap:8px}
+}
 
 .today{background:var(--card);border-radius:var(--radius);padding:16px 18px}
 .today .ko{font-size:17px;font-weight:600;margin:0 0 10px}

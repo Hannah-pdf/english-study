@@ -78,11 +78,11 @@ function home() {
 function hlist() {
   const d = done();
   setNav({ back: { href: '#/', label: '홈' }, title: 'H-class' });
-  render(`
+  render(`<div class="wide hl">
     <h1 class="large">H-class</h1>
     <p class="lead">과외 필기 기반 문법 노트</p>
     <label class="search"><svg viewBox="0 0 16 16"><path d="M11.7 10.3l3.6 3.6-1.4 1.4-3.6-3.6a6.5 6.5 0 1 1 1.4-1.4zM6.5 11a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z"/></svg><input id="q" type="search" placeholder="검색 (예: 관계대명사, enough)"></label>
-    <div class="group-list">
+    <div class="group-list hl-tools">
       <a class="row" href="#/h/drill"><span class="ic c-blue">✎</span><span class="t"><b>영작 연습</b><small>전체 ${allDrills().length}문장 · 카드 / 목록</small></span>${chev}</a>
       <a class="row" href="#/h/fix"><span class="ic c-red">✕</span><span class="t"><b>오답노트</b><small>자주 틀린 표현 ${window.FIXES.length}개</small></span>${chev}</a>
     </div>
@@ -94,7 +94,7 @@ function hlist() {
         ${d.includes(c.id) ? check : ''}${chev}</a>`).join('')}
     </div>
     <p class="foot">원본: 영어과외 필기 148쪽 · 파란 <b>보충</b>은 필기에 없는 설명, 주황 <b>교정</b>은 바로잡은 부분</p>
-  `, 1);
+  </div>`, 1);
   $('#q').oninput = e => {
     const v = e.target.value.trim().toLowerCase();
     document.querySelectorAll('#chl .row').forEach(r => r.style.display = !v || r.dataset.s.includes(v) ? '' : 'none');
@@ -110,14 +110,17 @@ function chapter(id, tab) {
   const isDone = done().includes(c.id);
   const idx = CH.indexOf(c), next = CH[idx + 1];
   setNav({ back: { href: '#/h', label: 'H-class' }, title: c.title });
-  render(`
+  render(`<div class="wide chp">
+    <nav class="ch-side" aria-label="문법 챕터">${CH.map(x => `<a href="#/h/${x.id}"${x.id === c.id ? ' aria-current="page"' : ''}><i>${x.no}</i><span>${esc(x.title)}</span></a>`).join('')}</nav>
+    <div class="ch-main">
     <div class="ch-head"><span class="ic c-${c.color}${c.glyph.length>4?' long':''}">${esc(c.glyph)}</span><div><h1>${esc(c.title)}</h1><p>${esc(c.sub)} · ${c.pages}</p></div></div>
     ${hasDrill ? `<div class="seg"><button data-t="note" class="${tab === 'note' ? 'on' : ''}">노트</button><button data-t="drill" class="${tab === 'drill' ? 'on' : ''}">영작 ${c.drills.length}</button></div>` : ''}
     <div id="body">${tab === 'note' ? c.html : drillList(c.drills.map(d => ({ ko: d[0], en: d[1], note: d[2] || '' })))}</div>
     <button class="donebtn ${isDone ? 'on' : ''}" id="done">${isDone ? '✓ 학습 완료' : '학습 완료로 표시'}</button>
     ${next ? `<div class="group-list" style="margin-top:12px"><a class="row" href="#/h/${next.id}"><span class="ic c-${next.color}${next.glyph.length>4?' long':''}">${esc(next.glyph)}</span><span class="t"><small>다음 챕터</small><b>${next.no}. ${esc(next.title)}</b></span>${chev}</a></div>` : ''}
     <p class="source">원본 필기 ${c.pages}</p>
-  `, 2);
+    </div>
+  </div>`, 2);
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { location.replace(`#/h/${c.id}${b.dataset.t === 'drill' ? '/drill' : ''}`); });
   $('#done').onclick = () => {
     let d = done(); d = d.includes(c.id) ? d.filter(x => x !== c.id) : [...d, c.id]; store.set('hclass.done', d);
@@ -150,7 +153,7 @@ function drills(mode) {
   setNav({ back: { href: '#/h', label: 'H-class' }, title: '영작 연습' });
   const seg = `<div class="seg"><button data-m="card" class="${mode === 'card' ? 'on' : ''}">카드</button><button data-m="list" class="${mode === 'list' ? 'on' : ''}">목록</button></div>`;
   if (mode === 'list') {
-    render(`<h1 class="large">영작 연습</h1><p class="lead">한국어를 보고 먼저 말해 본 뒤 탭하세요</p>${seg}${drillList(list)}`, 2);
+    render(`<div class="wide"><h1 class="large">영작 연습</h1><p class="lead">한국어를 보고 먼저 말해 본 뒤 탭하세요</p>${seg}<div class="drill-cols">${drillList(list)}</div></div>`, 2);
     bindDrills();
   } else {
     let order = store.get('hclass.order', null);
@@ -182,8 +185,8 @@ function drills(mode) {
 /* ── Fix note ── */
 function fixes() {
   setNav({ back: { href: '#/h', label: 'H-class' }, title: '오답노트' });
-  render(`<h1 class="large">오답노트</h1><p class="lead">과외 첨삭에서 반복된 실수</p>
-    <div class="fixlist"><div class="fixes">${window.FIXES.map(f => `<div><s>${esc(f[0])}</s><b>${esc(f[1])}</b>${f[2] ? `<small>${esc(f[2])}</small>` : ''}</div>`).join('')}</div></div>`, 2);
+  render(`<div class="wide"><h1 class="large">오답노트</h1><p class="lead">과외 첨삭에서 반복된 실수</p>
+    <div class="fixlist"><div class="fixes">${window.FIXES.map(f => `<div><s>${esc(f[0])}</s><b>${esc(f[1])}</b>${f[2] ? `<small>${esc(f[2])}</small>` : ''}</div>`).join('')}</div></div></div>`, 2);
 }
 
 
